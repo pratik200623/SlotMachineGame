@@ -6,7 +6,8 @@ using UnityEngine.UI;
 namespace SlotMachineGame
 {
     /// <summary>
-    /// Manages all HUD text, bet selector buttons, and the shared Big Win / Out-of-Coins popup.
+    /// Manages all HUD text, bet selector buttons, audio mute toggle,
+    /// and the shared Big Win / Out-of-Coins popup.
     /// </summary>
     public class SlotUIManager : MonoBehaviour
     {
@@ -19,6 +20,8 @@ namespace SlotMachineGame
 
         [Header("Managers")]
         [SerializeField] private EconomyManager economyManager;
+        [SerializeField] private AudioManager audioManager;
+        [SerializeField] private WinEffectsController winEffectsController;
 
         [Header("HUD Text Displays")]
         [SerializeField] private TextMeshProUGUI balanceText;
@@ -31,6 +34,10 @@ namespace SlotMachineGame
         [SerializeField] private Button bet10Button;
         [SerializeField] private Button bet50Button;
         [SerializeField] private Button bet100Button;
+
+        [Header("Audio Controls")]
+        [SerializeField] private Button muteButton;
+        [SerializeField] private TextMeshProUGUI muteButtonText;
 
         [Header("Popup Panel")]
         [SerializeField] private GameObject winPopupOverlay;
@@ -60,6 +67,11 @@ namespace SlotMachineGame
                 economyManager.OnWinChanged += UpdateWinDisplay;
             }
 
+            if (audioManager != null)
+            {
+                audioManager.OnMuteChanged += UpdateMuteLabel;
+            }
+
             if (betDecreaseButton != null)
                 betDecreaseButton.onClick.AddListener(HandleDecreaseBet);
             if (betIncreaseButton != null)
@@ -72,12 +84,15 @@ namespace SlotMachineGame
             if (bet100Button != null)
                 bet100Button.onClick.AddListener(HandleSelectBet100);
 
+            if (muteButton != null)
+                muteButton.onClick.AddListener(HandleMuteClicked);
+
             if (popupYesButton != null)
                 popupYesButton.onClick.AddListener(HandlePopupYes);
             if (popupNoButton != null)
-                popupNoButton.onClick.AddListener(ClosePopup);
+                popupNoButton.onClick.AddListener(HandlePopupDismiss);
             if (popupCloseButton != null)
-                popupCloseButton.onClick.AddListener(ClosePopup);
+                popupCloseButton.onClick.AddListener(HandlePopupDismiss);
         }
 
         private void OnDisable()
@@ -87,6 +102,11 @@ namespace SlotMachineGame
                 economyManager.OnBalanceChanged -= UpdateBalanceDisplay;
                 economyManager.OnBetChanged -= UpdateBetDisplay;
                 economyManager.OnWinChanged -= UpdateWinDisplay;
+            }
+
+            if (audioManager != null)
+            {
+                audioManager.OnMuteChanged -= UpdateMuteLabel;
             }
 
             if (betDecreaseButton != null)
@@ -101,18 +121,22 @@ namespace SlotMachineGame
             if (bet100Button != null)
                 bet100Button.onClick.RemoveListener(HandleSelectBet100);
 
+            if (muteButton != null)
+                muteButton.onClick.RemoveListener(HandleMuteClicked);
+
             if (popupYesButton != null)
                 popupYesButton.onClick.RemoveListener(HandlePopupYes);
             if (popupNoButton != null)
-                popupNoButton.onClick.RemoveListener(ClosePopup);
+                popupNoButton.onClick.RemoveListener(HandlePopupDismiss);
             if (popupCloseButton != null)
-                popupCloseButton.onClick.RemoveListener(ClosePopup);
+                popupCloseButton.onClick.RemoveListener(HandlePopupDismiss);
         }
 
         private void Start()
         {
             ClosePopup();
             RefreshAllDisplays();
+            UpdateMuteLabel(audioManager != null && audioManager.IsMuted);
         }
 
         /// <summary>Enables or locks all bet selector buttons (e.g., locked during spins).</summary>
@@ -212,9 +236,27 @@ namespace SlotMachineGame
 
         private void UpdateWinDisplay(int win)
         {
-            if (winText != null)
+            if (winText == null)
             {
+                return;
+            }
+
+            if (win > 0 && winEffectsController != null)
+            {
+                winEffectsController.AnimateWinCountUp(winText, win);
+            }
+            else
+            {
+                winEffectsController?.StopCountUp();
                 winText.text = $"{win} G";
+            }
+        }
+
+        private void UpdateMuteLabel(bool isMuted)
+        {
+            if (muteButtonText != null)
+            {
+                muteButtonText.text = isMuted ? "SFX: OFF" : "SFX: ON";
             }
         }
 
@@ -260,14 +302,52 @@ namespace SlotMachineGame
             }
         }
 
-        private void HandleDecreaseBet() => economyManager?.PreviousBet();
-        private void HandleIncreaseBet() => economyManager?.NextBet();
-        private void HandleSelectBet10() => economyManager?.SetBet(10);
-        private void HandleSelectBet50() => economyManager?.SetBet(50);
-        private void HandleSelectBet100() => economyManager?.SetBet(100);
+        private void HandleDecreaseBet()
+        {
+            audioManager?.PlayButtonClick();
+            economyManager?.PreviousBet();
+        }
+
+        private void HandleIncreaseBet()
+        {
+            audioManager?.PlayButtonClick();
+            economyManager?.NextBet();
+        }
+
+        private void HandleSelectBet10()
+        {
+            audioManager?.PlayButtonClick();
+            economyManager?.SetBet(10);
+        }
+
+        private void HandleSelectBet50()
+        {
+            audioManager?.PlayButtonClick();
+            economyManager?.SetBet(50);
+        }
+
+        private void HandleSelectBet100()
+        {
+            audioManager?.PlayButtonClick();
+            economyManager?.SetBet(100);
+        }
+
+        private void HandleMuteClicked()
+        {
+            audioManager?.ToggleMute();
+            audioManager?.PlayButtonClick();
+        }
+
+        private void HandlePopupDismiss()
+        {
+            audioManager?.PlayButtonClick();
+            ClosePopup();
+        }
 
         private void HandlePopupYes()
         {
+            audioManager?.PlayButtonClick();
+
             PopupMode mode = _popupMode;
             Action spinAgain = _onBigWinSpinAgain;
             int refillAmount = _pendingRefillAmount;

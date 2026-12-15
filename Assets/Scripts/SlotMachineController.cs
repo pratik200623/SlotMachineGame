@@ -21,6 +21,8 @@ namespace SlotMachineGame
         [Header("Managers")]
         [SerializeField] private EconomyManager economyManager;
         [SerializeField] private SlotUIManager uiManager;
+        [SerializeField] private AudioManager audioManager;
+        [SerializeField] private WinEffectsController winEffectsController;
 
         [Header("RNG & Timing")]
         [SerializeField] private SlotRNG slotRng = new SlotRNG();
@@ -108,6 +110,8 @@ namespace SlotMachineGame
             _currentSpinBet = economyManager != null ? economyManager.CurrentBet : 10;
             _currentTargets = slotRng.PickSpinResult(reels.Length);
 
+            winEffectsController?.ResetWinEffects();
+
             if (leverPullButton != null)
             {
                 leverPullButton.interactable = false;
@@ -119,6 +123,9 @@ namespace SlotMachineGame
             {
                 leverAnimator.SetTrigger(PullTriggerHash);
             }
+
+            audioManager?.PlayLeverPull();
+            audioManager?.StartReelSpinLoop();
 
             for (int i = 0; i < reels.Length; i++)
             {
@@ -166,6 +173,8 @@ namespace SlotMachineGame
                 return;
             }
 
+            audioManager?.StopReelSpinLoop();
+
             SymbolData[] landed = ReadLandedCenterSymbols();
             SpinOutcome outcome = PaytableEvaluator.Evaluate(landed, _currentSpinBet);
 
@@ -186,6 +195,20 @@ namespace SlotMachineGame
             }
 
             uiManager?.SetBetControlsInteractable(true);
+
+            if (outcome.IsWin)
+            {
+                winEffectsController?.PlayWinEffects(reels, outcome.MatchCount, outcome.IsBigWin);
+
+                if (outcome.IsBigWin)
+                {
+                    audioManager?.PlayBigWin();
+                }
+                else
+                {
+                    audioManager?.PlaySmallWin();
+                }
+            }
 
             if (outcome.IsBigWin)
             {

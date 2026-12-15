@@ -36,6 +36,10 @@ namespace SlotMachineGame
         [SerializeField] private float overshootStrength = 1.45f;
         [SerializeField] private int startingSymbolOffset;
 
+        [Header("Audio")]
+        [SerializeField] private AudioManager audioManager;
+        [SerializeField] private int reelIndex;
+
         private readonly List<RectTransform> _slotRects = new List<RectTransform>();
         private readonly List<Image> _slotImages = new List<Image>();
         private readonly List<SymbolData> _slotData = new List<SymbolData>();
@@ -186,11 +190,24 @@ namespace SlotMachineGame
             scrollSpeed = Mathf.Max(0f, speed);
         }
 
+        /// <summary>Returns the RectTransform of the symbol currently landed on the center payline row.</summary>
+        public RectTransform GetCenterSlotRect()
+        {
+            int index = GetCenterSlotIndex();
+            return index >= 0 ? _slotRects[index] : null;
+        }
+
         private SymbolData GetCenterSymbol()
+        {
+            int index = GetCenterSlotIndex();
+            return index >= 0 ? _slotData[index] : null;
+        }
+
+        private int GetCenterSlotIndex()
         {
             if (_slotRects.Count == 0)
             {
-                return null;
+                return -1;
             }
 
             int closestIndex = 0;
@@ -206,7 +223,7 @@ namespace SlotMachineGame
                 }
             }
 
-            return _slotData[closestIndex];
+            return closestIndex;
         }
 
         private void UpdateAcceleration(float dt)
@@ -275,6 +292,8 @@ namespace SlotMachineGame
                 SnapSlotsToGrid();
                 _landingSlotIndex = -1;
                 _state = ReelState.Idle;
+
+                audioManager?.PlayReelStop(reelIndex);
 
                 Action callback = _pendingCallback;
                 _pendingCallback = null;

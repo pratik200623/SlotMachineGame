@@ -176,7 +176,7 @@ namespace SlotMachineGame.Editor
 
         private static void EnsureEventSystem()
         {
-            if (UnityEngine.Object.FindFirstObjectByType<EventSystem>() != null)
+            if (UnityEngine.Object.FindAnyObjectByType<EventSystem>() != null)
             {
                 return;
             }

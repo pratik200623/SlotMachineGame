@@ -586,6 +586,7 @@ GameObject:
   m_Component:
   - component: {fileID: 338943549}
   - component: {fileID: 338943550}
+  - component: {fileID: 338943551}
   m_Layer: 0
   m_Name: ReelWindow_2
   m_TagString: Untagged
@@ -628,6 +629,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
   m_Padding: {x: 0, y: 0, z: 0, w: 0}
   m_Softness: {x: 0, y: 0}
+--- !u!114 &338943551
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 338943548}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53fcb9e5717eefa48bfdca0edcceda07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.ReelController
+  reelStrip: {fileID: 249360760}
+  symbolItemPrefab: {fileID: 6995110832655952590, guid: 76822ff8985996246adbaf0143e10d01, type: 3}
+  availableSymbols:
+  - {fileID: 11400000, guid: bfc8d7c64b559834aaef35b4efdc7452, type: 2}
+  - {fileID: 11400000, guid: ba9df7c464f8a1b4c89ee2b0af6bf5e3, type: 2}
+  - {fileID: 11400000, guid: b3c5406ed78b19c4e96160e5961e664c, type: 2}
+  - {fileID: 11400000, guid: 3c89903cfb7ca1c47942b4e0a0e94100, type: 2}
+  visibleRowCount: 3
+  bufferPerSide: 1
+  rowSpacing: 70
+  scrollSpeed: 900
+  startingSymbolOffset: 2
 --- !u!1 &474181809
 GameObject:
   m_ObjectHideFlags: 0
@@ -2894,6 +2919,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1497314373}
   - component: {fileID: 1497314374}
+  - component: {fileID: 1497314375}
   m_Layer: 0
   m_Name: ReelWindow_0
   m_TagString: Untagged
@@ -2936,6 +2962,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
   m_Padding: {x: 0, y: 0, z: 0, w: 0}
   m_Softness: {x: 0, y: 0}
+--- !u!114 &1497314375
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1497314372}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53fcb9e5717eefa48bfdca0edcceda07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.ReelController
+  reelStrip: {fileID: 2000902413}
+  symbolItemPrefab: {fileID: 6995110832655952590, guid: 76822ff8985996246adbaf0143e10d01, type: 3}
+  availableSymbols:
+  - {fileID: 11400000, guid: bfc8d7c64b559834aaef35b4efdc7452, type: 2}
+  - {fileID: 11400000, guid: ba9df7c464f8a1b4c89ee2b0af6bf5e3, type: 2}
+  - {fileID: 11400000, guid: b3c5406ed78b19c4e96160e5961e664c, type: 2}
+  - {fileID: 11400000, guid: 3c89903cfb7ca1c47942b4e0a0e94100, type: 2}
+  visibleRowCount: 3
+  bufferPerSide: 1
+  rowSpacing: 70
+  scrollSpeed: 900
+  startingSymbolOffset: 0
 --- !u!1 &1507668594
 GameObject:
   m_ObjectHideFlags: 0
@@ -3021,6 +3071,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1519047709}
+  - component: {fileID: 1519047710}
   m_Layer: 0
   m_Name: ReelsContainer
   m_TagString: Untagged
@@ -3051,6 +3102,23 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1519047710
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1519047708}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd8c50b722d4ec2498c92a76f13b2789, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.ReelScrollTester
+  reels:
+  - {fileID: 1497314375}
+  - {fileID: 1615078334}
+  - {fileID: 338943551}
+  leverPullButton: {fileID: 763051410}
 --- !u!1 &1564234505
 GameObject:
   m_ObjectHideFlags: 0
@@ -3363,6 +3431,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1615078332}
   - component: {fileID: 1615078333}
+  - component: {fileID: 1615078334}
   m_Layer: 0
   m_Name: ReelWindow_1
   m_TagString: Untagged
@@ -3405,6 +3474,30 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.RectMask2D
   m_Padding: {x: 0, y: 0, z: 0, w: 0}
   m_Softness: {x: 0, y: 0}
+--- !u!114 &1615078334
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1615078331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 53fcb9e5717eefa48bfdca0edcceda07, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.ReelController
+  reelStrip: {fileID: 787227883}
+  symbolItemPrefab: {fileID: 6995110832655952590, guid: 76822ff8985996246adbaf0143e10d01, type: 3}
+  availableSymbols:
+  - {fileID: 11400000, guid: bfc8d7c64b559834aaef35b4efdc7452, type: 2}
+  - {fileID: 11400000, guid: ba9df7c464f8a1b4c89ee2b0af6bf5e3, type: 2}
+  - {fileID: 11400000, guid: b3c5406ed78b19c4e96160e5961e664c, type: 2}
+  - {fileID: 11400000, guid: 3c89903cfb7ca1c47942b4e0a0e94100, type: 2}
+  visibleRowCount: 3
+  bufferPerSide: 1
+  rowSpacing: 70
+  scrollSpeed: 900
+  startingSymbolOffset: 1
 --- !u!1 &1634477162
 GameObject:
   m_ObjectHideFlags: 0

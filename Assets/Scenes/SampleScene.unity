@@ -651,7 +651,10 @@ MonoBehaviour:
   visibleRowCount: 3
   bufferPerSide: 1
   rowSpacing: 70
-  scrollSpeed: 900
+  scrollSpeed: 1150
+  accelDuration: 0.22
+  settleDuration: 0.78
+  overshootStrength: 1.15
   startingSymbolOffset: 2
 --- !u!1 &474181809
 GameObject:
@@ -2984,7 +2987,10 @@ MonoBehaviour:
   visibleRowCount: 3
   bufferPerSide: 1
   rowSpacing: 70
-  scrollSpeed: 900
+  scrollSpeed: 1150
+  accelDuration: 0.22
+  settleDuration: 0.78
+  overshootStrength: 1.15
   startingSymbolOffset: 0
 --- !u!1 &1507668594
 GameObject:
@@ -3071,7 +3077,6 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1519047709}
-  - component: {fileID: 1519047710}
   m_Layer: 0
   m_Name: ReelsContainer
   m_TagString: Untagged
@@ -3102,23 +3107,6 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
---- !u!114 &1519047710
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1519047708}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: cd8c50b722d4ec2498c92a76f13b2789, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.ReelScrollTester
-  reels:
-  - {fileID: 1497314375}
-  - {fileID: 1615078334}
-  - {fileID: 338943551}
-  leverPullButton: {fileID: 763051410}
 --- !u!1 &1564234505
 GameObject:
   m_ObjectHideFlags: 0
@@ -3389,6 +3377,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1588758865}
+  - component: {fileID: 1588758866}
   m_Layer: 0
   m_Name: SlotMachineContainer
   m_TagString: Untagged
@@ -3421,6 +3410,28 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 65}
   m_SizeDelta: {x: 816, y: 624}
   m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &1588758866
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588758864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20c2e1967f9e6a54598305bcf0df02c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.SlotMachineController
+  reels:
+  - {fileID: 1497314375}
+  - {fileID: 1615078334}
+  - {fileID: 338943551}
+  leverPullButton: {fileID: 763051410}
+  leverAnimator: {fileID: 2088639238}
+  reelSpinDurations:
+  - 1.4
+  - 1.9
+  - 2.4
 --- !u!1 &1615078331
 GameObject:
   m_ObjectHideFlags: 0
@@ -3496,7 +3507,10 @@ MonoBehaviour:
   visibleRowCount: 3
   bufferPerSide: 1
   rowSpacing: 70
-  scrollSpeed: 900
+  scrollSpeed: 1150
+  accelDuration: 0.22
+  settleDuration: 0.78
+  overshootStrength: 1.15
   startingSymbolOffset: 1
 --- !u!1 &1634477162
 GameObject:
@@ -4637,6 +4651,7 @@ GameObject:
   - component: {fileID: 2088639235}
   - component: {fileID: 2088639237}
   - component: {fileID: 2088639236}
+  - component: {fileID: 2088639238}
   m_Layer: 0
   m_Name: LeverVisual
   m_TagString: Untagged
@@ -4702,6 +4717,28 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2088639234}
   m_CullTransparentMesh: 1
+--- !u!95 &2088639238
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2088639234}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: c9082cc7efcafd74181ee5ef9f9baee5, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
 --- !u!1 &2116003406
 GameObject:
   m_ObjectHideFlags: 0

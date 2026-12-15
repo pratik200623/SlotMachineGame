@@ -111,20 +111,16 @@ namespace SlotMachineGame.Editor
         private static bool WireSceneReels(List<SymbolData> symbolAssets, Image symbolPrefab)
         {
             GameObject reelsContainer = GameObject.Find(ReelsContainerPath);
-            GameObject leverButtonGo = GameObject.Find(LeverButtonPath);
 
-            if (reelsContainer == null || leverButtonGo == null)
+            if (reelsContainer == null)
             {
                 EditorUtility.DisplayDialog(
                     "Step 2 Scene Layout Not Found",
-                    "Could not find SlotMachineCanvas/SlotMachineContainer/ReelsContainer or LeverPullButton.\n\n" +
+                    "Could not find SlotMachineCanvas/SlotMachineContainer/ReelsContainer.\n\n" +
                     "Please run 'Tools -> Slot Machine -> Step 2: Configure Sprites & Build Scene Layout' first.",
                     "OK");
                 return false;
             }
-
-            Button leverButton = leverButtonGo.GetComponent<Button>();
-            var controllers = new ReelController[3];
 
             for (int i = 0; i < 3; i++)
             {
@@ -154,7 +150,7 @@ namespace SlotMachineGame.Editor
                 so.FindProperty("visibleRowCount").intValue = 3;
                 so.FindProperty("bufferPerSide").intValue = 1;
                 so.FindProperty("rowSpacing").floatValue = 70f;
-                so.FindProperty("scrollSpeed").floatValue = 900f;
+                so.FindProperty("scrollSpeed").floatValue = 1150f;
                 so.FindProperty("startingSymbolOffset").intValue = i;
 
                 SerializedProperty symbolsProp = so.FindProperty("availableSymbols");
@@ -165,24 +161,7 @@ namespace SlotMachineGame.Editor
                 }
 
                 so.ApplyModifiedProperties();
-                controllers[i] = controller;
             }
-
-            ReelScrollTester tester = reelsContainer.GetComponent<ReelScrollTester>();
-            if (tester == null)
-            {
-                tester = Undo.AddComponent<ReelScrollTester>(reelsContainer);
-            }
-
-            SerializedObject testerSo = new SerializedObject(tester);
-            SerializedProperty reelsProp = testerSo.FindProperty("reels");
-            reelsProp.arraySize = controllers.Length;
-            for (int i = 0; i < controllers.Length; i++)
-            {
-                reelsProp.GetArrayElementAtIndex(i).objectReferenceValue = controllers[i];
-            }
-            testerSo.FindProperty("leverPullButton").objectReferenceValue = leverButton;
-            testerSo.ApplyModifiedProperties();
 
             Selection.activeGameObject = reelsContainer;
             return true;

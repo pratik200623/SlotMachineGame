@@ -6,8 +6,8 @@ using UnityEngine.UI;
 namespace SlotMachineGame
 {
     /// <summary>
-    /// Coordinates spin input, weighted RNG target selection, lever animation,
-    /// and staggered left-to-right reel stops.
+    /// Coordinates spin input, economy checks, weighted RNG target selection,
+    /// lever animation, staggered reel stops, win evaluation, and popup triggers.
     /// </summary>
     public class SlotMachineController : MonoBehaviour
     {
@@ -18,11 +18,16 @@ namespace SlotMachineGame
         [SerializeField] private Button leverPullButton;
         [SerializeField] private Animator leverAnimator;
 
+        [Header("Managers")]
+        [SerializeField] private EconomyManager economyManager;
+        [SerializeField] private SlotUIManager uiManager;
+
         [Header("RNG & Timing")]
         [SerializeField] private SlotRNG slotRng = new SlotRNG();
         [SerializeField] private float[] reelSpinDurations = { 1.4f, 1.9f, 2.4f };
 
         private int _activeReelsRemaining;
+        private int _currentSpinBet;
         private SymbolData[] _currentTargets;
 
         /// <summary>True from spin start until the final reel finishes settling.</summary>
@@ -53,8 +58,8 @@ namespace SlotMachineGame
         }
 
         /// <summary>
-        /// Picks weighted target symbols, triggers the lever animation, and spins all reels.
-        /// Ignored while a spin is already active.
+        /// Validates balance and popup state, deducts the bet, triggers the lever animation,
+        /// and starts all reels with weighted RNG targets.
         /// </summary>
         public void StartSpin()
         {
@@ -63,15 +68,36 @@ namespace SlotMachineGame
                 return;
             }
 
-            int validReelCount = 0;
-            for (int i = 0; i < reels.Length; i++)
+            if (uiManager != null && uiManager.IsPopupOpen)
             {
-                if (reels[i] != null)
+                return;
+            }
+
+            if (economyManager != null)
+            {
+                if (!economyManager.HasMinimumBetBalance())
                 {
-                    validReelCount++;
+                    uiManager?.ShowOutOfCoinsPopup();
+                    return;
+                }
+
+                if (!economyManager.CanAffordCurrentBet())
+                {
+                    economyManager.ClampBetToAffordable();
+                    if (!economyManager.CanAffordCurrentBet())
+                    {
+                        uiManager?.ShowOutOfCoinsPopup();
+                        return;
+                    }
+                }
+
+                if (!economyManager.TryDeductBet())
+                {
+                    return;
                 }
             }
 
+            int validReelCount = CountValidReels();
             if (validReelCount == 0)
             {
                 return;
@@ -79,12 +105,15 @@ namespace SlotMachineGame
 
             IsSpinning = true;
             _activeReelsRemaining = validReelCount;
+            _currentSpinBet = economyManager != null ? economyManager.CurrentBet : 10;
             _currentTargets = slotRng.PickSpinResult(reels.Length);
 
             if (leverPullButton != null)
             {
                 leverPullButton.interactable = false;
             }
+
+            uiManager?.SetBetControlsInteractable(false);
 
             if (leverAnimator != null)
             {
@@ -106,6 +135,19 @@ namespace SlotMachineGame
             }
         }
 
+        private int CountValidReels()
+        {
+            int count = 0;
+            for (int i = 0; i < reels.Length; i++)
+            {
+                if (reels[i] != null)
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         private float GetDurationForReel(int index)
         {
             if (reelSpinDurations != null && index < reelSpinDurations.Length)
@@ -124,30 +166,45 @@ namespace SlotMachineGame
                 return;
             }
 
-            LogSpinVerification();
+            SymbolData[] landed = ReadLandedCenterSymbols();
+            SpinOutcome outcome = PaytableEvaluator.Evaluate(landed, _currentSpinBet);
+
+            if (outcome.Payout > 0)
+            {
+                economyManager?.AddWinnings(outcome.Payout);
+            }
+
+            economyManager?.ClampBetToAffordable();
+
+            int currentBalance = economyManager != null ? economyManager.Balance : 0;
+            Debug.Log($"[SlotMachine] Bet: {_currentSpinBet}G | Landed: [{FormatSymbols(landed)}] | Win: {outcome.Payout}G | Balance: {currentBalance}G");
 
             IsSpinning = false;
             if (leverPullButton != null)
             {
                 leverPullButton.interactable = true;
             }
+
+            uiManager?.SetBetControlsInteractable(true);
+
+            if (outcome.IsBigWin)
+            {
+                uiManager?.ShowBigWinPopup(outcome.WinningSymbol, outcome.Payout, StartSpin);
+            }
+            else if (economyManager != null && !economyManager.HasMinimumBetBalance())
+            {
+                uiManager?.ShowOutOfCoinsPopup();
+            }
         }
 
-        private void LogSpinVerification()
+        private SymbolData[] ReadLandedCenterSymbols()
         {
             var landed = new SymbolData[reels.Length];
-            bool allMatch = _currentTargets != null && _currentTargets.Length == reels.Length;
-
             for (int i = 0; i < reels.Length; i++)
             {
                 landed[i] = reels[i] != null ? reels[i].CurrentCenterSymbol : null;
-                if (allMatch && landed[i] != _currentTargets[i])
-                {
-                    allMatch = false;
-                }
             }
-
-            Debug.Log($"[SlotMachine] Target: [{FormatSymbols(_currentTargets)}] | Landed: [{FormatSymbols(landed)}] | Match: {allMatch}");
+            return landed;
         }
 
         private static string FormatSymbols(SymbolData[] list)

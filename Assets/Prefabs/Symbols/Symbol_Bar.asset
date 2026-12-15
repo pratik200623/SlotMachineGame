@@ -15,4 +15,4 @@ MonoBehaviour:
   symbolType: 3
   displayName: Triple BAR
   sprite: {fileID: 21300000, guid: b2f6396d50ec66e4cb81d4fafc4424f5, type: 3}
-  basePayoutMultiplier: 7
+  basePayoutMultiplier: 6

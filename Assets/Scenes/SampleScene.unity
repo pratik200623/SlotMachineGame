@@ -928,6 +928,7 @@ GameObject:
   - component: {fileID: 503856181}
   - component: {fileID: 503856180}
   - component: {fileID: 503856179}
+  - component: {fileID: 503856183}
   m_Layer: 0
   m_Name: SlotMachineCanvas
   m_TagString: Untagged
@@ -1023,6 +1024,33 @@ RectTransform:
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 0, y: 0}
   m_Pivot: {x: 0, y: 0}
+--- !u!114 &503856183
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 503856178}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70f0681f5c814324392548c671ca8798, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.SlotUIManager
+  economyManager: {fileID: 1588758867}
+  balanceText: {fileID: 33028209}
+  betText: {fileID: 474181811}
+  winText: {fileID: 1775803621}
+  betDecreaseButton: {fileID: 2116003408}
+  betIncreaseButton: {fileID: 1032030078}
+  bet10Button: {fileID: 1709422165}
+  bet50Button: {fileID: 1565492674}
+  bet100Button: {fileID: 1890513867}
+  winPopupOverlay: {fileID: 75603215}
+  winPopupTitleText: {fileID: 729597933}
+  winPopupMessageText: {fileID: 1054502363}
+  popupYesButton: {fileID: 487997799}
+  popupNoButton: {fileID: 813999865}
+  popupCloseButton: {fileID: 1634477164}
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -3378,6 +3406,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1588758865}
   - component: {fileID: 1588758866}
+  - component: {fileID: 1588758867}
   m_Layer: 0
   m_Name: SlotMachineContainer
   m_TagString: Untagged
@@ -3428,6 +3457,8 @@ MonoBehaviour:
   - {fileID: 338943551}
   leverPullButton: {fileID: 763051410}
   leverAnimator: {fileID: 2088639238}
+  economyManager: {fileID: 1588758867}
+  uiManager: {fileID: 503856183}
   slotRng:
     symbolWeights:
     - symbol: {fileID: 11400000, guid: ba9df7c464f8a1b4c89ee2b0af6bf5e3, type: 2}
@@ -3444,6 +3475,21 @@ MonoBehaviour:
   - 1.4
   - 1.9
   - 2.4
+--- !u!114 &1588758867
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1588758864}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f3e0a00bf38362c47bd58e2419484180, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::SlotMachineGame.EconomyManager
+  startingBalance: 1000
+  betOptions: 0a0000003200000064000000i
+  defaultBetIndex: 0
 --- !u!1 &1615078331
 GameObject:
   m_ObjectHideFlags: 0

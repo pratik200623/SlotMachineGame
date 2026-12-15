@@ -653,8 +653,8 @@ MonoBehaviour:
   rowSpacing: 70
   scrollSpeed: 1150
   accelDuration: 0.22
-  settleDuration: 0.78
-  overshootStrength: 1.15
+  settleDuration: 0.65
+  overshootStrength: 1.45
   startingSymbolOffset: 2
 --- !u!1 &474181809
 GameObject:
@@ -2989,8 +2989,8 @@ MonoBehaviour:
   rowSpacing: 70
   scrollSpeed: 1150
   accelDuration: 0.22
-  settleDuration: 0.78
-  overshootStrength: 1.15
+  settleDuration: 0.65
+  overshootStrength: 1.45
   startingSymbolOffset: 0
 --- !u!1 &1507668594
 GameObject:
@@ -3428,6 +3428,18 @@ MonoBehaviour:
   - {fileID: 338943551}
   leverPullButton: {fileID: 763051410}
   leverAnimator: {fileID: 2088639238}
+  slotRng:
+    symbolWeights:
+    - symbol: {fileID: 11400000, guid: ba9df7c464f8a1b4c89ee2b0af6bf5e3, type: 2}
+      weight: 40
+    - symbol: {fileID: 11400000, guid: b3c5406ed78b19c4e96160e5961e664c, type: 2}
+      weight: 30
+    - symbol: {fileID: 11400000, guid: 3c89903cfb7ca1c47942b4e0a0e94100, type: 2}
+      weight: 20
+    - symbol: {fileID: 11400000, guid: bfc8d7c64b559834aaef35b4efdc7452, type: 2}
+      weight: 10
+    forceAllSameSymbol: 0
+    forcedSymbol: {fileID: 11400000, guid: bfc8d7c64b559834aaef35b4efdc7452, type: 2}
   reelSpinDurations:
   - 1.4
   - 1.9
@@ -3509,8 +3521,8 @@ MonoBehaviour:
   rowSpacing: 70
   scrollSpeed: 1150
   accelDuration: 0.22
-  settleDuration: 0.78
-  overshootStrength: 1.15
+  settleDuration: 0.65
+  overshootStrength: 1.45
   startingSymbolOffset: 1
 --- !u!1 &1634477162
 GameObject:

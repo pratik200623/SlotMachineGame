@@ -7,7 +7,8 @@ namespace SlotMachineGame
 {
     /// <summary>
     /// Controls a single slot reel's vertical symbol strip inside a RectMask2D window.
-    /// Supports smooth ease-in acceleration, seamless loop wrapping, and overshoot bounce-back settle.
+    /// Supports ease-in acceleration, seamless loop wrapping, controlled target stops,
+    /// and overshoot bounce-back settling.
     /// </summary>
     public class ReelController : MonoBehaviour
     {
@@ -31,12 +32,13 @@ namespace SlotMachineGame
         [SerializeField] private float rowSpacing = 70f;
         [SerializeField] private float scrollSpeed = 1150f;
         [SerializeField] private float accelDuration = 0.22f;
-        [SerializeField] private float settleDuration = 0.78f;
-        [SerializeField] private float overshootStrength = 1.15f;
+        [SerializeField] private float settleDuration = 0.65f;
+        [SerializeField] private float overshootStrength = 1.45f;
         [SerializeField] private int startingSymbolOffset;
 
         private readonly List<RectTransform> _slotRects = new List<RectTransform>();
         private readonly List<Image> _slotImages = new List<Image>();
+        private readonly List<SymbolData> _slotData = new List<SymbolData>();
 
         private ReelState _state = ReelState.Idle;
         private float _totalStripHeight;
@@ -58,6 +60,9 @@ namespace SlotMachineGame
 
         /// <summary>True while this reel is spinning or settling.</summary>
         public bool IsScrolling => _state != ReelState.Idle;
+
+        /// <summary>The SymbolData currently closest to the center payline row (Y = 0).</summary>
+        public SymbolData CurrentCenterSymbol => GetCenterSymbol();
 
         private void Awake()
         {
@@ -96,10 +101,10 @@ namespace SlotMachineGame
         }
 
         /// <summary>
-        /// Starts a full eased spin cycle for the given duration and settles smoothly onto the 3 visible rows.
+        /// Starts a full eased spin cycle and lands <paramref name="targetSymbol"/> on the center row.
         /// </summary>
         /// <param name="spinDuration">Total approximate duration before the reel settles.</param>
-        /// <param name="targetSymbol">Optional symbol to land in the middle payline row (used by Step 5 RNG).</param>
+        /// <param name="targetSymbol">Optional target symbol to land dead-center (row index 1 / Y = 0).</param>
         /// <param name="onComplete">Optional callback invoked after the bounce-back settle finishes.</param>
         public void Spin(float spinDuration, SymbolData targetSymbol = null, Action onComplete = null)
         {
@@ -120,6 +125,39 @@ namespace SlotMachineGame
             _phaseElapsed = 0f;
             _landingSlotIndex = -1;
             _state = ReelState.Accelerating;
+        }
+
+        /// <summary>
+        /// Returns the 3 currently visible symbols ordered [Top, Middle, Bottom].
+        /// </summary>
+        public SymbolData[] GetVisibleSymbols()
+        {
+            if (_slotRects.Count < 3)
+            {
+                return Array.Empty<SymbolData>();
+            }
+
+            // Sort slot indices top-to-bottom by anchoredPosition.y so row lookup stays independent of wrap order.
+            var sortedIndices = new List<int>(_slotRects.Count);
+            for (int i = 0; i < _slotRects.Count; i++)
+            {
+                sortedIndices.Add(i);
+            }
+
+            sortedIndices.Sort((a, b) => _slotRects[b].anchoredPosition.y.CompareTo(_slotRects[a].anchoredPosition.y));
+
+            int firstVisible = bufferPerSide;
+            if (firstVisible + 2 >= sortedIndices.Count)
+            {
+                return Array.Empty<SymbolData>();
+            }
+
+            return new[]
+            {
+                _slotData[sortedIndices[firstVisible]],
+                _slotData[sortedIndices[firstVisible + 1]],
+                _slotData[sortedIndices[firstVisible + 2]]
+            };
         }
 
         /// <summary>Starts continuous steady scrolling without automatic stop.</summary>
@@ -148,12 +186,34 @@ namespace SlotMachineGame
             scrollSpeed = Mathf.Max(0f, speed);
         }
 
+        private SymbolData GetCenterSymbol()
+        {
+            if (_slotRects.Count == 0)
+            {
+                return null;
+            }
+
+            int closestIndex = 0;
+            float minAbsY = Mathf.Abs(_slotRects[0].anchoredPosition.y);
+
+            for (int i = 1; i < _slotRects.Count; i++)
+            {
+                float absY = Mathf.Abs(_slotRects[i].anchoredPosition.y);
+                if (absY < minAbsY)
+                {
+                    minAbsY = absY;
+                    closestIndex = i;
+                }
+            }
+
+            return _slotData[closestIndex];
+        }
+
         private void UpdateAcceleration(float dt)
         {
             _phaseElapsed += dt;
             _totalElapsed += dt;
 
-            // Quadratic ease-in: speed ramps smoothly from 0 up to full scrollSpeed.
             float u = Mathf.Clamp01(_phaseElapsed / Mathf.Max(0.01f, accelDuration));
             float currentSpeed = scrollSpeed * (u * u);
             ScrollSlots(currentSpeed * dt);
@@ -183,17 +243,16 @@ namespace SlotMachineGame
                 return;
             }
 
-            // Override the newly wrapped off-screen slot (+140..+175) so targetSymbol never pops in visibly.
+            // Assign targetSymbol only while the slot is off-screen above the RectMask2D (+140..+175).
             if (_targetSymbol != null)
             {
-                ApplySymbolVisual(_slotImages[wrappedSlotIndex], _targetSymbol);
+                ApplySymbolData(wrappedSlotIndex, _targetSymbol);
             }
 
             _landingSlotIndex = wrappedSlotIndex;
 
-            // Distance needed for this top-buffer slot to travel down and land dead-center at Y = 0.
-            float startY = _slotRects[wrappedSlotIndex].anchoredPosition.y;
-            _settleTotalTravel = startY + (2f * rowSpacing);
+            // Moving down by startY brings this top-buffer slot from +startY dead-center onto Y = 0.
+            _settleTotalTravel = _slotRects[wrappedSlotIndex].anchoredPosition.y;
             _settleMoved = 0f;
             _phaseElapsed = 0f;
             _state = ReelState.Settling;
@@ -204,7 +263,6 @@ namespace SlotMachineGame
             _phaseElapsed += dt;
             float u = Mathf.Clamp01(_phaseElapsed / Mathf.Max(0.01f, settleDuration));
 
-            // EaseOutBack overshoots slightly past 1.0 (~5%) then bounces smoothly back to 1.0.
             float easedProgress = EvaluateEaseOutBack(u, overshootStrength);
             float targetMoved = _settleTotalTravel * easedProgress;
             float step = targetMoved - _settleMoved;
@@ -240,6 +298,7 @@ namespace SlotMachineGame
 
             _slotRects.Clear();
             _slotImages.Clear();
+            _slotData.Clear();
 
             int totalSlots = visibleRowCount + (bufferPerSide * 2);
             _totalStripHeight = totalSlots * rowSpacing;
@@ -256,11 +315,12 @@ namespace SlotMachineGame
                 item.name = $"SymbolSlot_{i}";
                 item.rectTransform.anchoredPosition = new Vector2(0f, (halfSlots - i) * rowSpacing);
 
-                int symbolIdx = PositiveMod(startingSymbolOffset + i, symbolCount);
-                ApplySymbolVisual(item, availableSymbols[symbolIdx]);
-
                 _slotRects.Add(item.rectTransform);
                 _slotImages.Add(item);
+                _slotData.Add(null);
+
+                int symbolIdx = PositiveMod(startingSymbolOffset + i, symbolCount);
+                ApplySymbolData(i, availableSymbols[symbolIdx]);
             }
         }
 
@@ -274,7 +334,6 @@ namespace SlotMachineGame
                 Vector2 pos = rect.anchoredPosition;
                 pos.y -= deltaY;
 
-                // Wrapping by exact totalStripHeight keeps inter-symbol spacing constant across all framerates.
                 while (pos.y < _wrapBottomY)
                 {
                     pos.y += _totalStripHeight;
@@ -282,13 +341,12 @@ namespace SlotMachineGame
 
                     if (i != _landingSlotIndex)
                     {
-                        ApplySymbolVisual(_slotImages[i], availableSymbols[_topSymbolIndex]);
+                        ApplySymbolData(i, availableSymbols[_topSymbolIndex]);
                     }
 
                     onSlotWrappedToTop?.Invoke(i);
                 }
 
-                // Guard against upward overshoot crossing top wrap boundary.
                 while (pos.y > _wrapTopY)
                 {
                     pos.y -= _totalStripHeight;
@@ -337,22 +395,27 @@ namespace SlotMachineGame
             }
         }
 
+        private void ApplySymbolData(int slotIndex, SymbolData data)
+        {
+            if (slotIndex < 0 || slotIndex >= _slotImages.Count || data == null)
+            {
+                return;
+            }
+
+            _slotData[slotIndex] = data;
+            Image target = _slotImages[slotIndex];
+            if (target != null)
+            {
+                target.sprite = data.Sprite;
+                target.preserveAspect = true;
+            }
+        }
+
         private static float EvaluateEaseOutBack(float u, float strength)
         {
             float c3 = strength + 1f;
             float t = u - 1f;
             return 1f + (c3 * t * t * t) + (strength * t * t);
-        }
-
-        private static void ApplySymbolVisual(Image target, SymbolData data)
-        {
-            if (target == null || data == null)
-            {
-                return;
-            }
-
-            target.sprite = data.Sprite;
-            target.preserveAspect = true;
         }
 
         private static int PositiveMod(int value, int modulus)

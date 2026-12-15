@@ -1,3 +1,4 @@
+using System.Text;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.UI;
@@ -5,8 +6,8 @@ using UnityEngine.UI;
 namespace SlotMachineGame
 {
     /// <summary>
-    /// Coordinates spin input, lever animation, and staggered left-to-right reel stops.
-    /// Blocks re-triggering until every reel finishes its settle bounce.
+    /// Coordinates spin input, weighted RNG target selection, lever animation,
+    /// and staggered left-to-right reel stops.
     /// </summary>
     public class SlotMachineController : MonoBehaviour
     {
@@ -17,10 +18,12 @@ namespace SlotMachineGame
         [SerializeField] private Button leverPullButton;
         [SerializeField] private Animator leverAnimator;
 
-        [Header("Staggered Spin Timing (Seconds)")]
+        [Header("RNG & Timing")]
+        [SerializeField] private SlotRNG slotRng = new SlotRNG();
         [SerializeField] private float[] reelSpinDurations = { 1.4f, 1.9f, 2.4f };
 
         private int _activeReelsRemaining;
+        private SymbolData[] _currentTargets;
 
         /// <summary>True from spin start until the final reel finishes settling.</summary>
         public bool IsSpinning { get; private set; }
@@ -50,8 +53,8 @@ namespace SlotMachineGame
         }
 
         /// <summary>
-        /// Triggers the lever animation and starts all reels with staggered stop durations.
-        /// Ignored if a spin is already in progress.
+        /// Picks weighted target symbols, triggers the lever animation, and spins all reels.
+        /// Ignored while a spin is already active.
         /// </summary>
         public void StartSpin()
         {
@@ -76,6 +79,7 @@ namespace SlotMachineGame
 
             IsSpinning = true;
             _activeReelsRemaining = validReelCount;
+            _currentTargets = slotRng.PickSpinResult(reels.Length);
 
             if (leverPullButton != null)
             {
@@ -94,8 +98,11 @@ namespace SlotMachineGame
                     continue;
                 }
 
-                float duration = GetDurationForReel(i);
-                reels[i].Spin(duration, null, HandleReelSettled);
+                SymbolData target = _currentTargets != null && i < _currentTargets.Length
+                    ? _currentTargets[i]
+                    : null;
+
+                reels[i].Spin(GetDurationForReel(i), target, HandleReelSettled);
             }
         }
 
@@ -117,11 +124,50 @@ namespace SlotMachineGame
                 return;
             }
 
+            LogSpinVerification();
+
             IsSpinning = false;
             if (leverPullButton != null)
             {
                 leverPullButton.interactable = true;
             }
+        }
+
+        private void LogSpinVerification()
+        {
+            var landed = new SymbolData[reels.Length];
+            bool allMatch = _currentTargets != null && _currentTargets.Length == reels.Length;
+
+            for (int i = 0; i < reels.Length; i++)
+            {
+                landed[i] = reels[i] != null ? reels[i].CurrentCenterSymbol : null;
+                if (allMatch && landed[i] != _currentTargets[i])
+                {
+                    allMatch = false;
+                }
+            }
+
+            Debug.Log($"[SlotMachine] Target: [{FormatSymbols(_currentTargets)}] | Landed: [{FormatSymbols(landed)}] | Match: {allMatch}");
+        }
+
+        private static string FormatSymbols(SymbolData[] list)
+        {
+            if (list == null || list.Length == 0)
+            {
+                return "None";
+            }
+
+            var sb = new StringBuilder();
+            for (int i = 0; i < list.Length; i++)
+            {
+                if (i > 0)
+                {
+                    sb.Append(", ");
+                }
+
+                sb.Append(list[i] != null ? list[i].SymbolType.ToString() : "Null");
+            }
+            return sb.ToString();
         }
     }
 }

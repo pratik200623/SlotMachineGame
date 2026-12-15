@@ -136,8 +136,8 @@ namespace SlotMachineGame.Editor
                 phase += 2f * Mathf.PI * freq / SampleRate;
 
                 float thud = Mathf.Sin(phase) * Mathf.Exp(-u * 6f) * 0.72f;
-                float latch = Mathf.Sin(2f * Mathf.PI * 1180f * (i / (float)SampleRate)) * Mathf.Exp(-u * 18f) * 0.22f;
-                samples[i] = (thud + latch) * FadeEdges(i, count, 40, 220);
+                float latch = Mathf.Cos(2f * Mathf.PI * 1180f * (i / (float)SampleRate)) * Mathf.Exp(-u * 18f) * 0.28f;
+                samples[i] = (thud + latch) * FadeEdges(i, count, 0, 220);
             }
             return samples;
         }
@@ -281,6 +281,7 @@ namespace SlotMachineGame.Editor
                 AudioImporterSampleSettings settings = importer.defaultSampleSettings;
                 settings.loadType = AudioClipLoadType.DecompressOnLoad;
                 settings.compressionFormat = AudioCompressionFormat.PCM;
+                settings.preloadAudioData = true;
                 importer.defaultSampleSettings = settings;
                 importer.forceToMono = true;
                 importer.SaveAndReimport();

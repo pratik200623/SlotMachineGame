@@ -29,6 +29,7 @@ namespace SlotMachineGame
         [SerializeField] private float[] reelSpinDurations = { 1.4f, 1.9f, 2.4f };
 
         private int _activeReelsRemaining;
+        private int _impactsRemaining;
         private int _currentSpinBet;
         private SymbolData[] _currentTargets;
 
@@ -107,6 +108,7 @@ namespace SlotMachineGame
 
             IsSpinning = true;
             _activeReelsRemaining = validReelCount;
+            _impactsRemaining = validReelCount;
             _currentSpinBet = economyManager != null ? economyManager.CurrentBet : 10;
             _currentTargets = slotRng.PickSpinResult(reels.Length);
 
@@ -138,7 +140,7 @@ namespace SlotMachineGame
                     ? _currentTargets[i]
                     : null;
 
-                reels[i].Spin(GetDurationForReel(i), target, HandleReelSettled);
+                reels[i].Spin(GetDurationForReel(i), target, HandleReelSettled, HandleReelImpact);
             }
         }
 
@@ -163,6 +165,15 @@ namespace SlotMachineGame
             }
 
             return 1.4f + (index * 0.5f);
+        }
+
+        private void HandleReelImpact()
+        {
+            _impactsRemaining--;
+            if (_impactsRemaining <= 0)
+            {
+                audioManager?.StopReelSpinLoop();
+            }
         }
 
         private void HandleReelSettled()

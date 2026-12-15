@@ -1336,8 +1336,8 @@ RectTransform:
   - {fileID: 2123307991}
   - {fileID: 1588758865}
   - {fileID: 334600962}
-  - {fileID: 75603216}
   - {fileID: 1051314056}
+  - {fileID: 75603216}
   - {fileID: 232866448}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
@@ -4145,8 +4145,8 @@ RectTransform:
   m_Children:
   - {fileID: 869547296}
   - {fileID: 1519047709}
-  - {fileID: 1507668595}
   - {fileID: 1420231799}
+  - {fileID: 1507668595}
   - {fileID: 2088639235}
   - {fileID: 763051409}
   - {fileID: 10552351}

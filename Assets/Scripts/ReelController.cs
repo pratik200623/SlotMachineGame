@@ -56,8 +56,10 @@ namespace SlotMachineGame
         private float _settleTotalTravel;
         private float _settleMoved;
         private int _landingSlotIndex = -1;
+        private bool _stopSoundPlayed;
         private SymbolData _targetSymbol;
         private Action _pendingCallback;
+        private Action _pendingImpactCallback;
 
         /// <summary>Fired whenever this reel completes a spin and settles on center.</summary>
         public event Action<ReelController> OnSpinCompleted;
@@ -110,7 +112,8 @@ namespace SlotMachineGame
         /// <param name="spinDuration">Total approximate duration before the reel settles.</param>
         /// <param name="targetSymbol">Optional target symbol to land dead-center (row index 1 / Y = 0).</param>
         /// <param name="onComplete">Optional callback invoked after the bounce-back settle finishes.</param>
-        public void Spin(float spinDuration, SymbolData targetSymbol = null, Action onComplete = null)
+        /// <param name="onImpact">Optional callback invoked at the visual stop impact peak (u >= 0.55).</param>
+        public void Spin(float spinDuration, SymbolData targetSymbol = null, Action onComplete = null, Action onImpact = null)
         {
             if (IsScrolling)
             {
@@ -125,6 +128,8 @@ namespace SlotMachineGame
             _spinDuration = Mathf.Max(accelDuration + settleDuration + 0.1f, spinDuration);
             _targetSymbol = targetSymbol;
             _pendingCallback = onComplete;
+            _pendingImpactCallback = onImpact;
+            _stopSoundPlayed = false;
             _totalElapsed = 0f;
             _phaseElapsed = 0f;
             _landingSlotIndex = -1;
@@ -287,13 +292,22 @@ namespace SlotMachineGame
 
             ScrollSlots(step);
 
+            // Fire stop SFX at the center/overshoot impact peak rather than waiting for the bounce tail.
+            if (!_stopSoundPlayed && u >= 0.55f)
+            {
+                _stopSoundPlayed = true;
+                audioManager?.PlayReelStop(reelIndex);
+
+                Action impactCallback = _pendingImpactCallback;
+                _pendingImpactCallback = null;
+                impactCallback?.Invoke();
+            }
+
             if (u >= 1f)
             {
                 SnapSlotsToGrid();
                 _landingSlotIndex = -1;
                 _state = ReelState.Idle;
-
-                audioManager?.PlayReelStop(reelIndex);
 
                 Action callback = _pendingCallback;
                 _pendingCallback = null;
